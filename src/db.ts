@@ -5,6 +5,7 @@ export class HundeDB extends Dexie {
   hunde!: EntityTable<Hund, 'id'>;
   aufgaben!: EntityTable<Aufgabe, 'id'>;
   erledigt!: EntityTable<Erledigt, 'id'>;
+  einstellungen!: EntityTable<{ key: string; wert: unknown }, 'key'>;
 
   constructor(name = 'hundeapp') {
     super(name);
@@ -13,6 +14,8 @@ export class HundeDB extends Dexie {
       aufgaben: 'id, hundId, kategorie, geaendertAm',
       erledigt: 'id, aufgabeId, hundId, datum, geaendertAm',
     });
+    // v2: Geräte-Einstellungen (nicht im Backup, nicht synchronisiert)
+    this.version(2).stores({ einstellungen: 'key' });
   }
 }
 
@@ -49,6 +52,16 @@ export async function ersterStart(d: HundeDB = db): Promise<void> {
       neu({ name: 'Lando', farbe: '#c8702a', reihenfolge: 1, kastriert: false }),
     ]);
   });
+}
+
+// ---------- Einstellungen (pro Gerät, auch vom Service Worker lesbar) ----------
+
+export async function einstellungLesen<T>(key: string, standard: T, d: HundeDB = db): Promise<T> {
+  return ((await d.einstellungen.get(key))?.wert as T) ?? standard;
+}
+
+export async function einstellungSchreiben(key: string, wert: unknown, d: HundeDB = db): Promise<void> {
+  await d.einstellungen.put({ key, wert });
 }
 
 // ---------- Aktionen ----------

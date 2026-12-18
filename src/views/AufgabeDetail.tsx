@@ -4,6 +4,7 @@ import type { AufgabeMitInfo } from '../hooks';
 import { datumText, heute, relativText, rhythmusText } from '../schedule';
 import { KATEGORIEN } from '../vorlagen';
 import { Feld, HundChip, Sheet, StatusPunkt, useToast } from '../components/ui';
+import { exportTermine, icsTeilen } from './KalenderExport';
 
 export function AufgabeDetail({ e, onClose, onBearbeiten }: { e: AufgabeMitInfo; onClose: () => void; onBearbeiten: () => void }) {
   const toast = useToast();
@@ -26,6 +27,11 @@ export function AufgabeDetail({ e, onClose, onBearbeiten }: { e: AufgabeMitInfo;
     setNotiz('');
     setDatum(heute());
     toast({ text: `✓ Eingetragen für ${datumText(datum)}` });
+  }
+
+  async function inKalender() {
+    const meldung = await icsTeilen(exportTermine([e], 12, false), `hundeapp-${e.hund.name}-${e.aufgabe.titel}.ics`.replace(/[^\w.äöüÄÖÜß-]+/g, '-'));
+    if (meldung) toast({ text: meldung });
   }
 
   async function loeschen(id: string) {
@@ -66,6 +72,11 @@ export function AufgabeDetail({ e, onClose, onBearbeiten }: { e: AufgabeMitInfo;
         </div>
       </div>
       {e.aufgabe.notizen && <p className="notiz">{e.aufgabe.notizen}</p>}
+      {e.faellig && (
+        <button className="btn" onClick={inKalender}>
+          📅 In den Kalender (12 Monate)
+        </button>
+      )}
 
       <section className="block">
         <h3>Erledigt eintragen</h3>

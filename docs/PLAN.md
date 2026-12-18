@@ -1,7 +1,7 @@
 # HundeApp – Planung
 
 Pflege- und Terminkalender für **Luke** und **Lando** (beide Rüden).
-Stand: Version 1 umgesetzt.
+Stand: Version 2 umgesetzt.
 
 ## 1. Rahmenbedingungen
 
@@ -147,9 +147,9 @@ Im Reiter „Beide“: gleiche Aufgabe für beide Hunde in einem Schritt abhaken
 - [x] JSON-Backup Export/Import
 
 ### Version 2 – Kalender & Erinnerungen
-- [ ] Kalender-Monatsansicht
-- [ ] ICS-Export (einzelne Aufgabe / alle)
-- [ ] Benachrichtigungen (beim Öffnen + Periodic Background Sync)
+- [x] Kalender-Monatsansicht
+- [x] ICS-Export (einzelne Aufgabe / alle)
+- [x] Benachrichtigungen (Periodic Background Sync, Test-Knopf)
 - [x] Saisonale Rhythmen, Pausieren
 
 ### Version 3 – Mehr Details

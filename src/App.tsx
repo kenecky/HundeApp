@@ -4,12 +4,14 @@ import { useDaten } from './hooks';
 import { AufgabeDetail } from './views/AufgabeDetail';
 import { AufgabeForm } from './views/AufgabeForm';
 import { Einstellungen } from './views/Einstellungen';
+import { Kalender } from './views/Kalender';
+import { KalenderExport } from './views/KalenderExport';
 import { Pflegeplan } from './views/Pflegeplan';
 import { Profil, ProfilUebersicht } from './views/Profil';
 import { Uebersicht } from './views/Uebersicht';
 import { VorlagenDialog } from './views/VorlagenDialog';
 
-type Ansicht = 'uebersicht' | 'plan' | 'profil' | 'einstellungen';
+type Ansicht = 'uebersicht' | 'kalender' | 'plan' | 'profil' | 'einstellungen';
 
 const BEIDE = 'beide';
 
@@ -30,6 +32,7 @@ function lesen(key: string): string | null {
 
 const NAV: { key: Ansicht; label: string; icon: string }[] = [
   { key: 'uebersicht', label: 'Übersicht', icon: '🏠' },
+  { key: 'kalender', label: 'Kalender', icon: '📅' },
   { key: 'plan', label: 'Pflegeplan', icon: '📋' },
   { key: 'profil', label: 'Profil', icon: '🐕' },
   { key: 'einstellungen', label: 'Mehr', icon: '⚙️' },
@@ -44,6 +47,7 @@ export default function App() {
   const [bearbeiten, setBearbeiten] = useState(false);
   const [neuOffen, setNeuOffen] = useState(false);
   const [vorlagenOffen, setVorlagenOffen] = useState(false);
+  const [exportOffen, setExportOffen] = useState(false);
 
   useEffect(() => merken('hundeapp.auswahl', auswahl), [auswahl]);
 
@@ -96,12 +100,13 @@ export default function App() {
 
       <main className="inhalt">
         {ansicht === 'uebersicht' && <Uebersicht aufgaben={sichtbar} beide={beide} onOeffnen={oeffnen} onVorlagen={vorlagen} />}
+        {ansicht === 'kalender' && <Kalender aufgaben={sichtbar} onOeffnen={oeffnen} />}
         {ansicht === 'plan' && (
           <Pflegeplan aufgaben={sichtbar} beide={beide} onOeffnen={oeffnen} onNeu={() => setNeuOffen(true)} onVorlagen={vorlagen} />
         )}
         {ansicht === 'profil' &&
           (aktuellerHund ? <Profil hund={aktuellerHund} aufgaben={daten.aufgaben} /> : <ProfilUebersicht hunde={hunde} aufgaben={daten.aufgaben} onWaehlen={setAuswahl} />)}
-        {ansicht === 'einstellungen' && <Einstellungen />}
+        {ansicht === 'einstellungen' && <Einstellungen onKalenderExport={() => setExportOffen(true)} />}
       </main>
 
       <nav className="unten" aria-label="Hauptnavigation">
@@ -118,6 +123,7 @@ export default function App() {
         <AufgabeForm aufgabe={offenesDetail.aufgabe} hunde={hunde} vorauswahl={[]} hatVerlauf={offenesDetail.erledigt.length > 0} onClose={() => setBearbeiten(false)} />
       )}
       {neuOffen && <AufgabeForm hunde={hunde} vorauswahl={hundIds} hatVerlauf={false} onClose={() => setNeuOffen(false)} />}
+      {exportOffen && <KalenderExport aufgaben={daten.aufgaben} hunde={hunde} vorauswahl={hundIds} onClose={() => setExportOffen(false)} />}
       {vorlagenOffen && <VorlagenDialog hunde={hunde} vorhandeneTitel={vorhandeneTitel} vorauswahl={hundIds} onClose={() => setVorlagenOffen(false)} />}
     </div>
   );

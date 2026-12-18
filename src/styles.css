@@ -854,3 +854,127 @@ button {
   font-size: 14px;
   white-space: nowrap;
 }
+
+/* ---------- Kalender ---------- */
+
+.kal-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kal-kopf h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.kal-kopf .icon-btn {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.heute-btn {
+  align-self: center;
+  margin-top: -10px;
+}
+
+.kal-raster {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 8px 6px;
+}
+
+.kal-wt {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gedimmt);
+  padding-bottom: 4px;
+}
+
+.kal-tag {
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  min-height: 48px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.kal-tag.fremd {
+  opacity: 0.35;
+}
+
+.kal-zahl {
+  font-size: 15px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.kal-tag.heute .kal-zahl {
+  background: var(--primaer);
+  color: var(--primaer-text);
+  font-weight: 700;
+}
+
+.kal-tag.gewaehlt {
+  background: var(--flaeche-2);
+}
+
+.kal-tag.ueber .kal-zahl {
+  outline: 2px solid var(--rot);
+}
+
+.kal-punkte {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-height: 8px;
+}
+
+.kal-punkt {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.kal-punkt.geplant {
+  opacity: 0.45;
+}
+
+.kal-haken {
+  font-size: 9px;
+  color: var(--gruen);
+  font-weight: 700;
+}
+
+.kal-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border: 1px dashed var(--rand);
+  background: transparent;
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.kal-zeile.erledigt {
+  border-style: solid;
+  background: var(--flaeche);
+}
+
+.kal-zeile-text {
+  display: flex;
+  flex-direction: column;
+}

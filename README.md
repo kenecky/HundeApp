@@ -27,6 +27,13 @@ Einstellung im Repo: *Settings → Pages → Build and deployment → Source: **
 - **Sicherung** als JSON-Datei (Export über den Android-Teilen-Dialog, Import mit Zusammenführung)
 - Offline, Daten lokal im Browser (IndexedDB), heller/dunkler Modus
 
+## Funktionen (Version 2)
+
+- **Kalender**: Monatsansicht mit Punkten je Hund, Tagesliste; spätere Termine werden vorausberechnet
+- **Export in den Kalender (.ics)**: alle Aufgaben oder eine einzelne, ganztägig mit Erinnerung am Vortag 9 Uhr
+- **Benachrichtigungen**: tägliche Prüfung im Hintergrund (Periodic Background Sync, nur installierte App in Chrome),
+  7–21 Uhr, höchstens 1× pro Tag, gleiche Aufgaben beider Hunde zusammengefasst; Test-Knopf
+
 ## Entwicklung
 
 ```bash
@@ -52,6 +59,10 @@ src/
   types.ts        Datenmodell (Hund, Aufgabe, Erledigt)
   schedule.ts     Terminberechnung + Status (getestet)
   db.ts           Datenbank, Aktionen, Backup (getestet)
+  ics.ts          Kalenderdatei (getestet)
+  faellig.ts      fällige Aufgaben + Benachrichtigungstext (getestet)
+  benachrichtigung.ts  Erlaubnis, Periodic Sync, Test
+  sw.ts           Service Worker: Offline-Cache, tägliche Erinnerung
   vorlagen.ts     Kategorien und Standard-Aufgaben
   hooks.ts        Daten laden + Fälligkeiten berechnen
   components/     Karten, Dialoge, Toast

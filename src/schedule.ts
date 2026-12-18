@@ -144,3 +144,25 @@ export function relativText(tage: number): string {
   if (tage < 60) return `in ${Math.round(tage / 7)} Wochen`;
   return `in ${Math.round(tage / 30)} Monaten`;
 }
+
+/**
+ * Alle voraussichtlichen Termine einer Aufgabe im Zeitraum [von, bis].
+ * Annahme: jede Fälligkeit wird pünktlich erledigt. Ist der nächste Termin
+ * bereits überfällig, wird er an seinem Datum gezeigt und ab heute weitergerechnet.
+ */
+export function termineImZeitraum(
+  aufgabe: Aufgabe,
+  letzte: string | undefined,
+  von: string,
+  bis: string,
+  stichtag = heute(),
+): string[] {
+  if (!aufgabe.aktiv) return [];
+  const res: string[] = [];
+  let f = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, letzte);
+  for (let i = 0; f && f <= bis && i < 500; i++) {
+    if (f >= von) res.push(f);
+    f = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, f < stichtag ? stichtag : f);
+  }
+  return res;
+}
