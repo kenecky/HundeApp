@@ -1,0 +1,54 @@
+# HundeApp 🐾
+
+Pflege- und Terminkalender für **Luke** und **Lando** als PWA (Progressive Web App).
+Impfungen, Wurmkur, Zecken- und Flohschutz, Krallen, Zähne, Gewicht, Organisatorisches –
+jede Aufgabe mit eigenem Rhythmus, getrennt je Hund.
+
+Planung und Ausbaustufen: [docs/PLAN.md](docs/PLAN.md)
+
+## Funktionen (Version 1)
+
+- Reiter **Luke | Lando | Beide**
+- **Übersicht** nach Fälligkeit: Überfällig / Diese Woche / Nächste 30 Tage
+- **Ein-Tipp-Erledigen** mit „Rückgängig“; im Reiter „Beide“ gleiche Aufgaben für beide Hunde auf einmal
+- Nächster Termin wird aus **letztem Erledigt-Datum + Rhythmus** berechnet
+- Rhythmen: regelmäßig (Tage/Wochen/Monate/Jahre, optional nur in einer Saison), fester Jahrestermin, einmalig
+- **Vorlagen** mit üblichen Intervallen, inkl. „zuletzt erledigt am“
+- **Verlauf** je Aufgabe (Datum, Produkt, Charge bei Impfungen, Notiz)
+- **Profil** je Hund (Foto, Geburtsdatum/Alter, Chip, Heimtierausweis, Tierarzt, Futter, Allergien) mit Impfhistorie
+- **Sicherung** als JSON-Datei (Export über den Android-Teilen-Dialog, Import mit Zusammenführung)
+- Offline, Daten lokal im Browser (IndexedDB), heller/dunkler Modus
+
+## Entwicklung
+
+```bash
+npm install
+npm run dev      # Entwicklungsserver
+npm test         # Tests (Terminberechnung, Datenbank, Backup)
+npm run build    # Produktions-Build nach dist/
+npm run preview  # Build lokal ansehen
+```
+
+### Auf dem Handy testen (ohne Hosting)
+
+`npm run dev -- --host` startet den Server im WLAN; auf dem Handy die angezeigte
+`http://192.168.…`-Adresse öffnen. Die App läuft dann, **installieren und offline nutzen
+geht aber erst über HTTPS** (also mit Hosting).
+
+## Technik
+
+React 19 · TypeScript · Vite · vite-plugin-pwa · Dexie (IndexedDB) · date-fns
+
+```
+src/
+  types.ts        Datenmodell (Hund, Aufgabe, Erledigt)
+  schedule.ts     Terminberechnung + Status (getestet)
+  db.ts           Datenbank, Aktionen, Backup (getestet)
+  vorlagen.ts     Kategorien und Standard-Aufgaben
+  hooks.ts        Daten laden + Fälligkeiten berechnen
+  components/     Karten, Dialoge, Toast
+  views/          Übersicht, Pflegeplan, Detail, Formular, Vorlagen, Profil, Einstellungen
+```
+
+Alle Datensätze haben UUID, `erstelltAm`, `geaendertAm` und `geloescht` (Soft-Delete) –
+Vorbereitung für den späteren Online-Sync.

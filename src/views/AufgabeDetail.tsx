@@ -1,0 +1,119 @@
+import { useState } from 'react';
+import { erledigen, erledigungLoeschen } from '../db';
+import type { AufgabeMitInfo } from '../hooks';
+import { datumText, heute, relativText, rhythmusText } from '../schedule';
+import { KATEGORIEN } from '../vorlagen';
+import { Feld, HundChip, Sheet, StatusPunkt, useToast } from '../components/ui';
+
+export function AufgabeDetail({ e, onClose, onBearbeiten }: { e: AufgabeMitInfo; onClose: () => void; onBearbeiten: () => void }) {
+  const toast = useToast();
+  const [datum, setDatum] = useState(heute());
+  const [produkt, setProdukt] = useState(e.aufgabe.produkt ?? '');
+  const [charge, setCharge] = useState('');
+  const [notiz, setNotiz] = useState('');
+  const istImpfung = e.aufgabe.kategorie === 'impfung';
+  const istGewicht = e.aufgabe.kategorie === 'gewicht';
+
+  async function eintragen() {
+    if (!datum) return;
+    await erledigen(e.aufgabe, {
+      datum,
+      produkt: produkt || undefined,
+      charge: charge || undefined,
+      notiz: notiz || undefined,
+    });
+    setCharge('');
+    setNotiz('');
+    setDatum(heute());
+    toast({ text: `✓ Eingetragen für ${datumText(datum)}` });
+  }
+
+  async function loeschen(id: string) {
+    await erledigungLoeschen(id);
+    toast({ text: 'Eintrag gelöscht' });
+  }
+
+  return (
+    <Sheet
+      titel={e.aufgabe.titel}
+      onClose={onClose}
+      aktionen={
+        <button className="btn klein" onClick={onBearbeiten}>
+          Bearbeiten
+        </button>
+      }
+    >
+      <div className="detail-kopf">
+        <span className="detail-icon">{KATEGORIEN[e.aufgabe.kategorie].icon}</span>
+        <div>
+          <HundChip hund={e.hund} /> <span className="gedimmt">{KATEGORIEN[e.aufgabe.kategorie].name}</span>
+          <div className="detail-faellig">
+            <StatusPunkt status={e.status} />{' '}
+            {e.faellig && e.tage !== null ? (
+              <>
+                Nächster Termin: <strong>{datumText(e.faellig)}</strong> ({relativText(e.tage)})
+              </>
+            ) : e.status === 'abgeschlossen' ? (
+              'Abgeschlossen'
+            ) : (
+              'Inaktiv'
+            )}
+          </div>
+          <div className="gedimmt">
+            {rhythmusText(e.aufgabe.rhythmus)}
+            {e.aufgabe.produkt && ` · ${e.aufgabe.produkt}`}
+          </div>
+        </div>
+      </div>
+      {e.aufgabe.notizen && <p className="notiz">{e.aufgabe.notizen}</p>}
+
+      <section className="block">
+        <h3>Erledigt eintragen</h3>
+        <div className="form-raster">
+          <Feld label="Datum">
+            <input type="date" value={datum} max={heute()} onChange={(x) => setDatum(x.target.value)} />
+          </Feld>
+          <Feld label={istGewicht ? 'Gewicht (kg)' : 'Produkt / Mittel'}>
+            <input
+              value={produkt}
+              inputMode={istGewicht ? 'decimal' : undefined}
+              onChange={(x) => setProdukt(x.target.value)}
+              placeholder={istGewicht ? 'z. B. 28,5' : 'optional'}
+            />
+          </Feld>
+          {istImpfung && (
+            <Feld label="Charge (Impfpass)">
+              <input value={charge} onChange={(x) => setCharge(x.target.value)} placeholder="optional" />
+            </Feld>
+          )}
+          <Feld label="Notiz">
+            <input value={notiz} onChange={(x) => setNotiz(x.target.value)} placeholder="optional" />
+          </Feld>
+        </div>
+        <button className="btn primaer voll" onClick={eintragen} disabled={!datum}>
+          ✓ Erledigt
+        </button>
+      </section>
+
+      <section className="block">
+        <h3>Verlauf ({e.erledigt.length})</h3>
+        {e.erledigt.length === 0 && <p className="gedimmt">Noch nie erledigt.</p>}
+        <ul className="verlauf">
+          {e.erledigt.map((x) => (
+            <li key={x.id}>
+              <div>
+                <strong>{datumText(x.datum)}</strong>
+                {x.produkt && ` · ${x.produkt}${istGewicht ? ' kg' : ''}`}
+                {x.charge && <span className="gedimmt"> · Ch. {x.charge}</span>}
+                {x.notiz && <div className="gedimmt">{x.notiz}</div>}
+              </div>
+              <button className="icon-btn" aria-label="Eintrag löschen" onClick={() => loeschen(x.id)}>
+                🗑
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Sheet>
+  );
+}

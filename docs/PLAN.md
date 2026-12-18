@@ -1,7 +1,7 @@
 # HundeApp – Planung
 
 Pflege- und Terminkalender für **Luke** und **Lando** (beide Rüden).
-Stand: Planungsphase, noch kein Code.
+Stand: Version 1 umgesetzt.
 
 ## 1. Rahmenbedingungen
 
@@ -138,18 +138,18 @@ Im Reiter „Beide“: gleiche Aufgabe für beide Hunde in einem Schritt abhaken
 ## 6. Ausbaustufen
 
 ### Version 1 – Grundgerüst (offline)
-- [ ] Projekt-Setup (Vite, React, TS, PWA, Dexie), Deployment
-- [ ] Hunde anlegen/bearbeiten (Luke, Lando vorbelegt)
-- [ ] Aufgaben mit Rhythmus anlegen, Vorlagen
-- [ ] „Erledigt“ + Historie, automatische Berechnung nächster Termin
-- [ ] Übersicht nach Fälligkeit, Reiter je Hund + „Beide“
-- [ ] JSON-Backup Export/Import
+- [x] Projekt-Setup (Vite, React, TS, PWA, Dexie) – Hosting folgt später
+- [x] Hunde anlegen/bearbeiten (Luke, Lando vorbelegt)
+- [x] Aufgaben mit Rhythmus anlegen, Vorlagen
+- [x] „Erledigt“ + Historie, automatische Berechnung nächster Termin
+- [x] Übersicht nach Fälligkeit, Reiter je Hund + „Beide“
+- [x] JSON-Backup Export/Import
 
 ### Version 2 – Kalender & Erinnerungen
 - [ ] Kalender-Monatsansicht
 - [ ] ICS-Export (einzelne Aufgabe / alle)
 - [ ] Benachrichtigungen (beim Öffnen + Periodic Background Sync)
-- [ ] Saisonale Rhythmen, Pausieren
+- [x] Saisonale Rhythmen, Pausieren
 
 ### Version 3 – Mehr Details
 - [ ] Gewichtsverlauf mit Diagramm
@@ -164,5 +164,7 @@ Im Reiter „Beide“: gleiche Aufgabe für beide Hunde in einem Schritt abhaken
 
 ## 7. Offene Fragen
 
-- Hosting: Repo ist privat → GitHub Pages geht nur mit GitHub Pro oder öffentlichem Repo.
-  Alternative kostenlos mit privatem Repo: Netlify oder Cloudflare Pages.
+- Hosting: vorerst keins. Repo ist privat → GitHub Pages nur mit GitHub Pro oder öffentlichem Repo;
+  kostenlos mit privatem Repo: Netlify oder Cloudflare Pages. Ohne HTTPS-Hosting lässt sich die
+  App nicht installieren.
+- Gewicht wird in Version 1 als Wert beim „Erledigt“-Eintrag gespeichert; in Version 3 eigene Tabelle + Diagramm.
