@@ -42,6 +42,8 @@ export function AufgabeKarte({
 }) {
   const erledigenJetzt = useErledigen();
   const kannErledigen = e.status !== 'abgeschlossen' && e.status !== 'inaktiv';
+  // Beim Wiegen braucht es einen Wert → Detail mit Eingabefeld öffnen
+  const abhaken = () => (e.aufgabe.kategorie === 'gewicht' ? onOeffnen(e.aufgabe.id) : erledigenJetzt([e]));
   return (
     <article className={`karte s-${e.status}`}>
       <button className="karte-haupt" onClick={() => onOeffnen(e.aufgabe.id)}>
@@ -54,13 +56,14 @@ export function AufgabeKarte({
             <StatusPunkt status={e.status} /> <FaelligText e={e} />
           </span>
           <span className="karte-sub2">
+            {e.aufgabe.dosis && `💊 ${e.aufgabe.dosis} · `}
             {rhythmusText(e.aufgabe.rhythmus)}
             {e.letzte && ` · zuletzt ${datumText(e.letzte.datum)}`}
           </span>
         </span>
       </button>
       {kannErledigen && (
-        <button className="erledigt-btn" onClick={() => erledigenJetzt([e])} aria-label={`${e.aufgabe.titel} für ${e.hund.name} erledigt`}>
+        <button className="erledigt-btn" onClick={abhaken} aria-label={`${e.aufgabe.titel} für ${e.hund.name} erledigt`}>
           ✓
         </button>
       )}
@@ -79,9 +82,11 @@ export function GruppenKarte({ eintraege, onOeffnen }: { eintraege: AufgabeMitIn
       <div className="karte-kopf">
         <span className="karte-icon">{KATEGORIEN[erste.aufgabe.kategorie].icon}</span>
         <span className="karte-titel">{erste.aufgabe.titel}</span>
-        <button className="erledigt-btn breit" onClick={() => erledigenJetzt(eintraege)}>
-          ✓ Beide
-        </button>
+        {erste.aufgabe.kategorie !== 'gewicht' && (
+          <button className="erledigt-btn breit" onClick={() => erledigenJetzt(eintraege)}>
+            ✓ Beide
+          </button>
+        )}
       </div>
       {eintraege.map((e) => (
         <div className="gruppe-zeile" key={e.aufgabe.id}>
@@ -91,7 +96,7 @@ export function GruppenKarte({ eintraege, onOeffnen }: { eintraege: AufgabeMitIn
               <StatusPunkt status={e.status} /> <FaelligText e={e} />
             </span>
           </button>
-          <button className="erledigt-btn klein" onClick={() => erledigenJetzt([e])} aria-label={`${e.aufgabe.titel} für ${e.hund.name} erledigt`}>
+          <button className="erledigt-btn klein" onClick={() => (e.aufgabe.kategorie === 'gewicht' ? onOeffnen(e.aufgabe.id) : erledigenJetzt([e]))} aria-label={`${e.aufgabe.titel} für ${e.hund.name} erledigt`}>
             ✓
           </button>
         </div>

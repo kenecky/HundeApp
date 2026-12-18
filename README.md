@@ -34,6 +34,13 @@ Einstellung im Repo: *Settings → Pages → Build and deployment → Source: **
 - **Benachrichtigungen**: tägliche Prüfung im Hintergrund (Periodic Background Sync, nur installierte App in Chrome),
   7–21 Uhr, höchstens 1× pro Tag, gleiche Aufgaben beider Hunde zusammengefasst; Test-Knopf
 
+## Funktionen (Version 3)
+
+- **Gewicht**: Verlauf mit Diagramm im Profil, Eingabe direkt oder beim Abhaken von „Wiegen“
+- **Medikamente**: Dosis, tägliche Gabe o. ä., optional „Kur endet am“; Übersicht „Aktuelle Medikamente“ im Profil
+- **Fotos & Dokumente**: Impfpass, Befunde, Rechnungen (Foto oder PDF), je Hund oder je Aufgabe; Fotos werden verkleinert gespeichert
+- Sicherung enthält Gewichte und Dokumente
+
 ## Entwicklung
 
 ```bash
@@ -63,6 +70,7 @@ src/
   faellig.ts      fällige Aufgaben + Benachrichtigungstext (getestet)
   benachrichtigung.ts  Erlaubnis, Periodic Sync, Test
   sw.ts           Service Worker: Offline-Cache, tägliche Erinnerung
+  components/GewichtDiagramm.tsx, GewichtBereich.tsx, Dokumente.tsx
   vorlagen.ts     Kategorien und Standard-Aufgaben
   hooks.ts        Daten laden + Fälligkeiten berechnen
   components/     Karten, Dialoge, Toast

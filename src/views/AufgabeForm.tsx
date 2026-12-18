@@ -36,6 +36,9 @@ export function AufgabeForm({
   const [einmalDatum, setEinmalDatum] = useState(r?.typ === 'einmalig' ? r.datum : heute());
   const [startdatum, setStartdatum] = useState(aufgabe?.startdatum ?? heute());
   const [vorlauf, setVorlauf] = useState(aufgabe?.vorlaufTage ?? 3);
+  const [dosis, setDosis] = useState(aufgabe?.dosis ?? '');
+  const [mitEnde, setMitEnde] = useState(!!aufgabe?.enddatum);
+  const [enddatum, setEnddatum] = useState(aufgabe?.enddatum ?? heute());
   const [aktiv, setAktiv] = useState(aufgabe?.aktiv ?? true);
   const [notizen, setNotizen] = useState(aufgabe?.notizen ?? '');
   const [fuer, setFuer] = useState<string[]>(vorauswahl);
@@ -57,6 +60,8 @@ export function AufgabeForm({
       rhythmus: rhythmus(),
       startdatum,
       vorlaufTage: vorlauf,
+      dosis: dosis.trim() || undefined,
+      enddatum: typ === 'intervall' && mitEnde ? enddatum : undefined,
       aktiv,
       notizen: notizen.trim() || undefined,
     };
@@ -118,9 +123,14 @@ export function AufgabeForm({
             ))}
           </select>
         </Feld>
-        <Feld label="Produkt / Mittel" hinweis="Wird beim Erledigen vorgeschlagen">
-          <input value={produkt} onChange={(x) => setProdukt(x.target.value)} placeholder="optional" />
+        <Feld label={kategorie === 'medikament' ? 'Medikament' : 'Produkt / Mittel'} hinweis="Wird beim Erledigen vorgeschlagen">
+          <input value={produkt} onChange={(x) => setProdukt(x.target.value)} placeholder={kategorie === 'medikament' ? 'z. B. Metacam' : 'optional'} />
         </Feld>
+        {(kategorie === 'medikament' || dosis) && (
+          <Feld label="Dosis">
+            <input value={dosis} onChange={(x) => setDosis(x.target.value)} placeholder="z. B. 1 Tablette morgens zum Futter" />
+          </Feld>
+        )}
 
         <div className="feld">
           <span className="feld-label">Rhythmus</span>
@@ -179,6 +189,15 @@ export function AufgabeForm({
                   </select>
                 </Feld>
               </div>
+            )}
+            <label className="schalter">
+              <input type="checkbox" checked={mitEnde} onChange={(x) => setMitEnde(x.target.checked)} />
+              {kategorie === 'medikament' ? 'Kur endet am' : 'Endet an einem Datum'}
+            </label>
+            {mitEnde && (
+              <Feld label="Letzter Termin spätestens am">
+                <input type="date" value={enddatum} onChange={(x) => setEnddatum(x.target.value || heute())} />
+              </Feld>
             )}
             {!hatVerlauf && (
               <Feld label="Erste Fälligkeit" hinweis="Danach zählt der Rhythmus ab dem letzten Erledigt-Datum">

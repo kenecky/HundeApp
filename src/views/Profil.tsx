@@ -5,6 +5,8 @@ import type { AufgabeMitInfo } from '../hooks';
 import { datumText } from '../schedule';
 import type { Hund } from '../types';
 import { Avatar, Feld, useToast } from '../components/ui';
+import { Dokumente } from '../components/Dokumente';
+import { GewichtBereich } from '../components/GewichtBereich';
 
 function alterText(geburtsdatum?: string): string | null {
   if (!geburtsdatum) return null;
@@ -51,7 +53,7 @@ export function ProfilUebersicht({ hunde, aufgaben, onWaehlen }: { hunde: Hund[]
   );
 }
 
-export function Profil({ hund, aufgaben }: { hund: Hund; aufgaben: AufgabeMitInfo[] }) {
+export function Profil({ hund, aufgaben, onOeffnen }: { hund: Hund; aufgaben: AufgabeMitInfo[]; onOeffnen: (id: string) => void }) {
   const toast = useToast();
   const [h, setH] = useState<Hund>(hund);
   useEffect(() => setH(hund), [hund.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -69,6 +71,10 @@ export function Profil({ hund, aufgaben }: { hund: Hund; aufgaben: AufgabeMitInf
     await hundSpeichern({ ...h, name: h.name.trim() });
     toast({ text: 'Profil gespeichert' });
   }
+
+  const medikamente = aufgaben.filter(
+    (a) => a.hund.id === hund.id && a.aufgabe.kategorie === 'medikament' && a.status !== 'inaktiv' && a.status !== 'abgeschlossen',
+  );
 
   // Impfhistorie: alle Erledigungen von Impf-Aufgaben
   const impfungen = aufgaben
@@ -98,7 +104,58 @@ export function Profil({ hund, aufgaben }: { hund: Hund; aufgaben: AufgabeMitInf
         </div>
       </div>
 
+      <GewichtBereich hund={hund} />
+
+      <section className="block">
+        <h3>💊 Aktuelle Medikamente</h3>
+        {medikamente.length === 0 ? (
+          <p className="gedimmt">Keine. Neue Medikamente im Pflegeplan über „+ Aufgabe“ mit Kategorie „Medikament“ anlegen.</p>
+        ) : (
+          <ul className="verlauf">
+            {medikamente.map((m) => (
+              <li key={m.aufgabe.id} onClick={() => onOeffnen(m.aufgabe.id)} className="klickbar">
+                <div>
+                  <strong>{m.aufgabe.produkt || m.aufgabe.titel}</strong>
+                  {m.aufgabe.dosis && <span> · {m.aufgabe.dosis}</span>}
+                  <div className="gedimmt klein-text">
+                    {m.faellig && `nächste Gabe ${datumText(m.faellig)}`}
+                    {m.aufgabe.enddatum && ` · bis ${datumText(m.aufgabe.enddatum)}`}
+                  </div>
+                </div>
+                <span className="gedimmt">›</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="block">
+        <h3>💉 Impfhistorie</h3>
+        {impfungen.length === 0 ? (
+          <p className="gedimmt">Noch keine Impfungen eingetragen.</p>
+        ) : (
+          <ul className="verlauf">
+            {impfungen.map(({ e, titel }) => (
+              <li key={e.id}>
+                <div>
+                  <strong>{datumText(e.datum)}</strong> · {titel.replace(/^Impfung\s*/, '')}
+                  {(e.produkt || e.charge) && (
+                    <div className="gedimmt">
+                      {e.produkt}
+                      {e.charge && ` · Ch. ${e.charge}`}
+                    </div>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <Dokumente hundId={hund.id} />
+
       <section className="block form-raster">
+        <h3>📇 Stammdaten</h3>
         <Feld label="Name">
           <input value={h.name} onChange={(x) => setze('name', x.target.value)} />
         </Feld>
@@ -125,28 +182,6 @@ export function Profil({ hund, aufgaben }: { hund: Hund; aufgaben: AufgabeMitInf
         </Feld>
       </section>
 
-      <section className="block">
-        <h3>💉 Impfhistorie</h3>
-        {impfungen.length === 0 ? (
-          <p className="gedimmt">Noch keine Impfungen eingetragen.</p>
-        ) : (
-          <ul className="verlauf">
-            {impfungen.map(({ e, titel }) => (
-              <li key={e.id}>
-                <div>
-                  <strong>{datumText(e.datum)}</strong> · {titel.replace(/^Impfung\s*/, '')}
-                  {(e.produkt || e.charge) && (
-                    <div className="gedimmt">
-                      {e.produkt}
-                      {e.charge && ` · Ch. ${e.charge}`}
-                    </div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {geaendert && (
         <div className="speichern-leiste">

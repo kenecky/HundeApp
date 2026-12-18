@@ -166,7 +166,7 @@ export function Einstellungen({ onKalenderExport }: { onKalenderExport: () => vo
             x.target.value = '';
           }}
         />
-        <p className="gedimmt klein-text">Beim Einspielen wird zusammengeführt: Nichts wird gelöscht, neuere Änderungen gewinnen.</p>
+        <p className="gedimmt klein-text">Die Sicherung enthält auch Gewichte, Fotos und Dokumente. Beim Einspielen wird zusammengeführt: Nichts wird gelöscht, neuere Änderungen gewinnen.</p>
       </section>
 
       <section className="block">
@@ -189,9 +189,6 @@ export function Einstellungen({ onKalenderExport }: { onKalenderExport: () => vo
       <section className="block">
         <h3>Demnächst</h3>
         <ul className="gedimmt">
-          <li>Gewichtsverlauf mit Diagramm</li>
-          <li>Medikamente mit Dosierung</li>
-          <li>Fotos und Dokumente (z. B. Impfpass)</li>
           <li>Gemeinsame Nutzung über eine Online-Datenbank</li>
         </ul>
         <p className="gedimmt klein-text">Version {__APP_VERSION__}</p>

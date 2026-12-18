@@ -105,7 +105,7 @@ export default function App() {
           <Pflegeplan aufgaben={sichtbar} beide={beide} onOeffnen={oeffnen} onNeu={() => setNeuOffen(true)} onVorlagen={vorlagen} />
         )}
         {ansicht === 'profil' &&
-          (aktuellerHund ? <Profil hund={aktuellerHund} aufgaben={daten.aufgaben} /> : <ProfilUebersicht hunde={hunde} aufgaben={daten.aufgaben} onWaehlen={setAuswahl} />)}
+          (aktuellerHund ? <Profil hund={aktuellerHund} aufgaben={daten.aufgaben} onOeffnen={oeffnen} /> : <ProfilUebersicht hunde={hunde} aufgaben={daten.aufgaben} onWaehlen={setAuswahl} />)}
         {ansicht === 'einstellungen' && <Einstellungen onKalenderExport={() => setExportOffen(true)} />}
       </main>
 

@@ -1,7 +1,7 @@
 # HundeApp – Planung
 
 Pflege- und Terminkalender für **Luke** und **Lando** (beide Rüden).
-Stand: Version 2 umgesetzt.
+Stand: Version 3 umgesetzt.
 
 ## 1. Rahmenbedingungen
 
@@ -153,9 +153,9 @@ Im Reiter „Beide“: gleiche Aufgabe für beide Hunde in einem Schritt abhaken
 - [x] Saisonale Rhythmen, Pausieren
 
 ### Version 3 – Mehr Details
-- [ ] Gewichtsverlauf mit Diagramm
-- [ ] Medikamente mit Dosierung
-- [ ] Fotos/Dokumente (z. B. Impfpass-Seite)
+- [x] Gewichtsverlauf mit Diagramm
+- [x] Medikamente mit Dosierung
+- [x] Fotos/Dokumente (z. B. Impfpass-Seite)
 
 ### Version 4 – Online & gemeinsam
 - [ ] Supabase: Login für beide, Sync der lokalen Daten
@@ -165,4 +165,3 @@ Im Reiter „Beide“: gleiche Aufgabe für beide Hunde in einem Schritt abhaken
 
 ## 7. Offene Fragen
 
-- Gewicht wird in Version 1 als Wert beim „Erledigt“-Eintrag gespeichert; in Version 3 eigene Tabelle + Diagramm.
