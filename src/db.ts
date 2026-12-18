@@ -1,0 +1,132 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { Aufgabe, Erledigt, Hund, SyncFelder } from './types';
+
+export class HundeDB extends Dexie {
+  hunde!: EntityTable<Hund, 'id'>;
+  aufgaben!: EntityTable<Aufgabe, 'id'>;
+  erledigt!: EntityTable<Erledigt, 'id'>;
+
+  constructor(name = 'hundeapp') {
+    super(name);
+    this.version(1).stores({
+      hunde: 'id, reihenfolge, geaendertAm',
+      aufgaben: 'id, hundId, kategorie, geaendertAm',
+      erledigt: 'id, aufgabeId, hundId, datum, geaendertAm',
+    });
+  }
+}
+
+export const db = new HundeDB();
+
+const jetzt = () => new Date().toISOString();
+
+export function neu<T extends object>(daten: T): T & SyncFelder {
+  const t = jetzt();
+  return { id: crypto.randomUUID(), erstelltAm: t, geaendertAm: t, geloescht: false, ...daten };
+}
+
+export function geaendert<T extends object>(daten: T): T & { geaendertAm: string } {
+  return { ...daten, geaendertAm: jetzt() };
+}
+
+/** Beim allerersten Start Luke und Lando anlegen. */
+export async function ersterStart(d: HundeDB = db): Promise<void> {
+  await d.transaction('rw', d.hunde, async () => {
+    if ((await d.hunde.count()) > 0) return;
+    await d.hunde.bulkAdd([
+      neu({ name: 'Luke', farbe: '#2f6db5', reihenfolge: 0, kastriert: false }),
+      neu({ name: 'Lando', farbe: '#c8702a', reihenfolge: 1, kastriert: false }),
+    ]);
+  });
+}
+
+// ---------- Aktionen ----------
+
+export async function erledigen(
+  aufgabe: Aufgabe,
+  daten: Partial<Pick<Erledigt, 'datum' | 'produkt' | 'charge' | 'dosis' | 'notiz'>> & { datum: string },
+): Promise<string> {
+  const e = neu<Omit<Erledigt, keyof SyncFelder>>({
+    aufgabeId: aufgabe.id,
+    hundId: aufgabe.hundId,
+    produkt: aufgabe.produkt,
+    ...daten,
+  });
+  await db.erledigt.add(e);
+  return e.id;
+}
+
+export async function erledigungLoeschen(id: string): Promise<void> {
+  const e = await db.erledigt.get(id);
+  if (e) await db.erledigt.put(geaendert({ ...e, geloescht: true }));
+}
+
+export async function aufgabeSpeichern(a: Aufgabe): Promise<void> {
+  await db.aufgaben.put(geaendert(a));
+}
+
+export async function aufgabeLoeschen(id: string): Promise<void> {
+  await db.transaction('rw', db.aufgaben, db.erledigt, async () => {
+    const a = await db.aufgaben.get(id);
+    if (a) await db.aufgaben.put(geaendert({ ...a, geloescht: true }));
+    const es = await db.erledigt.where('aufgabeId').equals(id).toArray();
+    await db.erledigt.bulkPut(es.map((e) => geaendert({ ...e, geloescht: true })));
+  });
+}
+
+export async function hundSpeichern(h: Hund): Promise<void> {
+  await db.hunde.put(geaendert(h));
+}
+
+// ---------- Backup ----------
+
+export interface Backup {
+  app: 'hundeapp';
+  version: 1;
+  exportiertAm: string;
+  hunde: Hund[];
+  aufgaben: Aufgabe[];
+  erledigt: Erledigt[];
+}
+
+export async function backupErstellen(d: HundeDB = db): Promise<Backup> {
+  return {
+    app: 'hundeapp',
+    version: 1,
+    exportiertAm: jetzt(),
+    hunde: await d.hunde.toArray(),
+    aufgaben: await d.aufgaben.toArray(),
+    erledigt: await d.erledigt.toArray(),
+  };
+}
+
+/**
+ * Backup einspielen. Datensätze werden per ID zusammengeführt:
+ * die jeweils neuere Version (geaendertAm) gewinnt.
+ */
+export async function backupEinspielen(b: unknown, d: HundeDB = db): Promise<{ neu: number; aktualisiert: number }> {
+  const backup = b as Backup;
+  if (!backup || backup.app !== 'hundeapp' || !Array.isArray(backup.hunde)) {
+    throw new Error('Das ist keine gültige HundeApp-Sicherung.');
+  }
+  let neuAnz = 0;
+  let aktAnz = 0;
+  await d.transaction('rw', d.hunde, d.aufgaben, d.erledigt, async () => {
+    const merge = async <T extends SyncFelder>(table: EntityTable<T, 'id'>, rows: T[]) => {
+      for (const row of rows ?? []) {
+        const vorhanden = await table.get(row.id as never);
+        if (!vorhanden) {
+          await table.add(row);
+          neuAnz++;
+        } else if (row.geaendertAm > vorhanden.geaendertAm) {
+          await table.put(row);
+          aktAnz++;
+        }
+      }
+    };
+    await merge(d.hunde, backup.hunde);
+    await merge(d.aufgaben, backup.aufgaben);
+    await merge(d.erledigt, backup.erledigt);
+  });
+  return { neu: neuAnz, aktualisiert: aktAnz };
+}
