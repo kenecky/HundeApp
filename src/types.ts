@@ -53,6 +53,8 @@ export interface Aufgabe extends SyncFelder {
   rhythmus: Rhythmus;
   startdatum: string; // yyyy-MM-dd – erste Fälligkeit, solange nie erledigt
   vorlaufTage: number; // ab wann „bald fällig“
+  enddatum?: string; // yyyy-MM-dd – danach keine Termine mehr (z. B. Ende einer Medikamenten-Kur)
+  dosis?: string; // v. a. für Medikamente, z. B. „1 Tablette morgens“
   aktiv: boolean;
   notizen?: string;
 }
@@ -68,3 +70,25 @@ export interface Erledigt extends SyncFelder {
 }
 
 export type Status = 'ueberfaellig' | 'bald' | 'ok' | 'pausiert' | 'abgeschlossen' | 'inaktiv';
+
+export interface Gewicht extends SyncFelder {
+  hundId: string;
+  datum: string; // yyyy-MM-dd
+  kg: number;
+  erledigtId?: string; // wenn beim Abhaken von „Wiegen“ erfasst
+  notiz?: string;
+}
+
+export type DokumentTyp = 'impfpass' | 'befund' | 'rechnung' | 'foto' | 'sonstiges';
+
+export interface Dokument extends SyncFelder {
+  hundId: string;
+  aufgabeId?: string; // optional einer Aufgabe zugeordnet
+  titel: string;
+  typ: DokumentTyp;
+  datum: string; // yyyy-MM-dd
+  mime: string; // image/jpeg, application/pdf …
+  groesse: number; // Bytes
+  daten: ArrayBuffer;
+  vorschau?: string; // kleine JPEG-Data-URL für Bilder
+}

@@ -41,7 +41,12 @@ export function letzteErledigung(erledigt: Erledigt[]): Erledigt | undefined {
  * Nächstes Fälligkeitsdatum (yyyy-MM-dd) oder null, wenn nichts mehr fällig ist
  * (einmalige Aufgabe erledigt).
  */
-export function naechsteFaelligkeit(rhythmus: Rhythmus, startdatum: string, letzte?: string): string | null {
+export function naechsteFaelligkeit(rhythmus: Rhythmus, startdatum: string, letzte?: string, enddatum?: string): string | null {
+  const f = faelligkeitOhneEnde(rhythmus, startdatum, letzte);
+  return f && enddatum && f > enddatum ? null : f;
+}
+
+function faelligkeitOhneEnde(rhythmus: Rhythmus, startdatum: string, letzte?: string): string | null {
   switch (rhythmus.typ) {
     case 'einmalig':
       return letzte ? null : rhythmus.datum;
@@ -77,7 +82,7 @@ export function aufgabenInfo(aufgabe: Aufgabe, erledigt: Erledigt[], stichtag = 
   const letzte = letzteErledigung(erledigt);
   if (!aufgabe.aktiv) return { faellig: null, tage: null, status: 'inaktiv', letzte };
 
-  const faellig = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, letzte?.datum);
+  const faellig = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, letzte?.datum, aufgabe.enddatum);
   if (!faellig) return { faellig: null, tage: null, status: 'abgeschlossen', letzte };
 
   const tage = differenceInCalendarDays(parseISO(faellig), parseISO(stichtag));
@@ -159,10 +164,11 @@ export function termineImZeitraum(
 ): string[] {
   if (!aufgabe.aktiv) return [];
   const res: string[] = [];
-  let f = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, letzte);
-  for (let i = 0; f && f <= bis && i < 500; i++) {
+  const ende = aufgabe.enddatum;
+  let f = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, letzte, ende);
+  for (let i = 0; f && f <= bis && i < 800; i++) {
     if (f >= von) res.push(f);
-    f = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, f < stichtag ? stichtag : f);
+    f = naechsteFaelligkeit(aufgabe.rhythmus, aufgabe.startdatum, f < stichtag ? stichtag : f, ende);
   }
   return res;
 }

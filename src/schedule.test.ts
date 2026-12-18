@@ -98,3 +98,11 @@ describe('rhythmusText', () => {
     expect(rhythmusText({ typ: 'jaehrlich', monat: 2, tag: 15 })).toBe('jährlich am 15. Februar');
   });
 });
+
+describe('Enddatum (z. B. Medikamenten-Kur)', () => {
+  it('keine Termine nach dem Enddatum → abgeschlossen', () => {
+    const kur = aufgabe({ kategorie: 'medikament', rhythmus: { typ: 'intervall', wert: 1, einheit: 'tage' }, startdatum: '2026-12-01', enddatum: '2026-12-05' });
+    expect(aufgabenInfo(kur, [erl('2026-12-04')], '2026-12-04').faellig).toBe('2026-12-05');
+    expect(aufgabenInfo(kur, [erl('2026-12-05')], '2026-12-05').status).toBe('abgeschlossen');
+  });
+});
