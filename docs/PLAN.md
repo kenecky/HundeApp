@@ -14,6 +14,7 @@ Stand: Version 1 umgesetzt.
 | Daten Phase 2 | Online-Datenbank mit Sync zwischen beiden Handys |
 | Erinnerungen | Push-Benachrichtigungen + Kalender-Export (.ics) |
 | Sprache | Deutsch |
+| Hosting | GitHub Pages über GitHub Action: https://kenecky.github.io/HundeApp/ |
 
 ## 2. Themen (Kategorien)
 
@@ -164,7 +165,4 @@ Im Reiter „Beide“: gleiche Aufgabe für beide Hunde in einem Schritt abhaken
 
 ## 7. Offene Fragen
 
-- Hosting: vorerst keins. Repo ist privat → GitHub Pages nur mit GitHub Pro oder öffentlichem Repo;
-  kostenlos mit privatem Repo: Netlify oder Cloudflare Pages. Ohne HTTPS-Hosting lässt sich die
-  App nicht installieren.
 - Gewicht wird in Version 1 als Wert beim „Erledigt“-Eintrag gespeichert; in Version 3 eigene Tabelle + Diagramm.

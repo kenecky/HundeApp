@@ -4,7 +4,15 @@ Pflege- und Terminkalender für **Luke** und **Lando** als PWA (Progressive Web 
 Impfungen, Wurmkur, Zecken- und Flohschutz, Krallen, Zähne, Gewicht, Organisatorisches –
 jede Aufgabe mit eigenem Rhythmus, getrennt je Hund.
 
+**App öffnen:** https://kenecky.github.io/HundeApp/
+(auf dem Samsung in Chrome öffnen → Menü ⋮ → „App installieren“)
+
 Planung und Ausbaustufen: [docs/PLAN.md](docs/PLAN.md)
+
+## Veröffentlichen
+
+Jeder Push startet die GitHub Action `.github/workflows/pages.yml`: Tests → Build → GitHub Pages.
+Einstellung im Repo: *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
 
 ## Funktionen (Version 1)
 
