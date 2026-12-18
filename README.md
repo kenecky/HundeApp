@@ -31,7 +31,7 @@ npm run preview  # Build lokal ansehen
 
 ### Auf dem Handy testen (ohne Hosting)
 
-`npm run dev -- --host` startet den Server im WLAN; auf dem Handy die angezeigte
+`npm run handy` baut die App und startet sie im WLAN; auf dem Handy die angezeigte
 `http://192.168.…`-Adresse öffnen. Die App läuft dann, **installieren und offline nutzen
 geht aber erst über HTTPS** (also mit Hosting).
 

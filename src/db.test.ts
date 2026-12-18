@@ -30,3 +30,18 @@ describe('Datenbank', () => {
     await expect(backupEinspielen({ foo: 1 }, new HundeDB('test-c'))).rejects.toThrow();
   });
 });
+
+describe('uuid', () => {
+  it('erzeugt gültige, eindeutige UUIDs auch ohne crypto.randomUUID', async () => {
+    const { uuid } = await import('./db');
+    const orig = crypto.randomUUID;
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      const a = uuid();
+      expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      expect(uuid()).not.toBe(a);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: orig, configurable: true });
+    }
+  });
+});
